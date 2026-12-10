@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PROJEKT TY — gra o rozwoju, wizerunku i wsparciu</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --bg2:#ffffff; --card:#ffffff; --ink:#26221c; --ink2:#6b6459;
+    --accent:#7c5cff; --accent2:#2ea88a; --warm:#e8843c; --danger:#d64545;
+    --line:#e5ded2; --soft:#efe9dd; --shadow:0 6px 24px rgba(60,50,30,.10);
+    --radius:16px;
+  }
+  body.dark{
+    --bg:#16151d; --bg2:#1e1d27; --card:#24222f; --ink:#f0ede6; --ink2:#a49d92;
+    --accent:#9d86ff; --accent2:#3fc9a6; --warm:#f09a55; --danger:#e26a6a;
+    --line:#37344a; --soft:#2c2939; --shadow:0 6px 24px rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    font-family:'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:var(--bg); color:var(--ink);
+    min-height:100vh; line-height:1.5;
+    transition:background .3s, color .3s;
+  }
+  button{font-family:inherit;}
+  a{color:var(--accent);}
+
+  header{
+    position:sticky; top:0; z-index:50;
+    background:linear-gradient(120deg, var(--accent), var(--accent2));
+    color:#fff; padding:10px 14px;
+    box-shadow:var(--shadow);
+  }
+  .hrow{display:flex; align-items:center; gap:10px; max-width:1000px; margin:0 auto; flex-wrap:wrap;}
+  .hrow h1{font-size:1.15rem; margin:0; flex:1; min-width:150px; letter-spacing:.5px;}
+  .hbtn{
+    background:rgba(255,255,255,.18); border:1px solid rgba(255,255,255,.35);
+    color:#fff; border-radius:10px; padding:7px 10px; font-size:.85rem; cursor:pointer;
+    white-space:nowrap;
+  }
+  .hbtn:hover{background:rgba(255,255,255,.3);}
+
+  nav.tabs{
+    display:flex; gap:6px; max-width:1000px; margin:12px auto 0; padding:0 10px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  nav.tabs::-webkit-scrollbar{display:none;}
+  .tab{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:12px 12px 0 0; padding:9px 13px; cursor:pointer; font-size:.9rem;
+    white-space:nowrap; border-bottom:none;
+  }
+  .tab.active{background:var(--accent); color:#fff; border-color:var(--accent);}
+
+  main{max-width:1000px; margin:0 auto; padding:0 10px 40px;}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:18px; margin-top:0;
+  }
+  .panel h2{margin:0 0 6px; font-size:1.25rem;}
+  .panel h3{margin:18px 0 8px; font-size:1.02rem; color:var(--accent);}
+  .muted{color:var(--ink2); font-size:.88rem;}
+
+  /* statystyki */
+  .stats{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:14px 0;}
+  .stat{background:var(--soft); border-radius:12px; padding:10px 12px;}
+  .stat .lbl{font-size:.8rem; color:var(--ink2); display:flex; justify-content:space-between;}
+  .bar{height:9px; border-radius:6px; background:var(--line); margin-top:6px; overflow:hidden;}
+  .bar>i{display:block; height:100%; border-radius:6px; transition:width .5s;}
+  .st-mot>i{background:linear-gradient(90deg,#f59e0b,#ef6c00);}
+  .st-wiz>i{background:linear-gradient(90deg,#8b5cf6,#6d28d9);}
+  .st-rel>i{background:linear-gradient(90deg,#3b82f6,#1d4ed8);}
+  .st-kom>i{background:linear-gradient(90deg,#10b981,#047857);}
+  .st-ene>i{background:linear-gradient(90deg,#34d399,#059669);}
+
+  /* akcje */
+  .actions{display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:14px;}
+  .action{
+    text-align:left; background:var(--soft); border:2px solid var(--line);
+    border-radius:14px; padding:14px; cursor:pointer; color:var(--ink);
+    transition:transform .12s, border-color .12s;
+  }
+  .action:hover{transform:translateY(-3px); border-color:var(--accent);}
+  .action .ico{font-size:1.6rem;}
+  .action b{display:block; margin:6px 0 4px;}
+  .action small{color:var(--ink2);}
+
+  .dayhead{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-top:4px;}
+  .badge{background:var(--accent); color:#fff; border-radius:999px; padding:4px 12px; font-size:.82rem;}
+
+  .log{margin-top:16px; border-top:1px dashed var(--line); padding-top:10px;}
+  .log p{margin:4px 0; font-size:.9rem;}
+  .log .good{color:var(--accent2);} .log .bad{color:var(--danger);} .log .info{color:var(--ink2);}
+
+  /* quiz */
+  .quizQ{background:var(--soft); border-radius:12px; padding:16px; margin-bottom:12px;}
+  .ans{display:block; width:100%; text-align:left; margin:8px 0; padding:11px 14px;
+    border-radius:10px; border:1.5px solid var(--line); background:var(--card);
+    color:var(--ink); cursor:pointer; font-size:.95rem;}
+  .ans:hover{border-color:var(--accent);}
+  .ans.correct{border-color:var(--accent2); background:rgba(46,168,138,.15);}
+  .ans.wrong{border-color:var(--danger); background:rgba(214,69,69,.12);}
+  .ans:disabled{cursor:default; opacity:.85;}
+
+  /* test osobowości */
+  .likert{display:flex; gap:6px; flex-wrap:wrap; margin-top:8px;}
+  .likert button{flex:1; min-width:52px; padding:9px 4px; border-radius:10px;
+    border:1.5px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; font-size:.82rem;}
+  .likert button.sel{background:var(--accent); color:#fff; border-color:var(--accent);}
+  .titem{background:var(--soft); border-radius:12px; padding:12px 14px; margin:10px 0;}
+
+  /* linki wsparcia */
+  .linkgrid{display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:12px; margin-top:10px;}
+  .linkcard{background:var(--soft); border:1.5px solid var(--line); border-radius:12px; padding:14px;}
+  .linkcard b{display:block; margin-bottom:4px;}
+  .linkcard a{display:inline-block; margin-top:8px; font-weight:600; text-decoration:none;
+    background:var(--accent); color:#fff; padding:7px 14px; border-radius:9px; font-size:.85rem;}
+  .linkcard a:hover{opacity:.85;}
+  .tel{font-variant-numeric:tabular-nums; font-weight:700; color:var(--warm);}
+
+  .alert{border-left:4px solid var(--danger); background:rgba(214,69,69,.08);
+    border-radius:0 12px 12px 0; padding:12px 14px; margin:12px 0; font-size:.92rem;}
+
+  /* modal */
+  .overlay{position:fixed; inset:0; background:rgba(10,8,20,.55); display:none;
+    align-items:center; justify-content:center; z-index:100; padding:16px;}
+  .overlay.show{display:flex;}
+  .modal{background:var(--card); color:var(--ink); border-radius:var(--radius);
+    max-width:440px; width:100%; padding:22px; box-shadow:var(--shadow); max-height:85vh; overflow:auto;}
+  .modal h3{margin-top:0;}
+
+  footer{max-width:1000px; margin:0 auto; padding:16px 14px 30px; color:var(--ink2); font-size:.85rem; text-align:center;}
+  footer a{color:var(--accent); font-weight:600;}
+  .toast{position:fixed; left:50%; bottom:24px; transform:translateX(-50%) translateY(80px);
+    background:var(--ink); color:var(--bg); padding:10px 18px; border-radius:999px;
+    font-size:.9rem; opacity:0; transition:all .35s; z-index:200; pointer-events:none; max-width:90vw;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  @media (max-width:480px){
+    .panel{padding:14px;}
+    .hrow h1{font-size:1rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <h1>🌱 PROJEKT TY</h1>
+    <button class="hbtn" id="btnMusic" title="Muzyka w tle">🎵 Muzyka: wł.</button>
+    <button class="hbtn" id="btnSfx" title="Efekty dźwiękowe">🔊 Efekty: wł.</button>
+    <button class="hbtn" id="btnTheme" title="Tryb ciemny/jasny">🌙 Tryb ciemny</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="game">🎮 Gra</button>
+  <button class="tab" data-tab="quiz">🧠 Quiz wiedzy</button>
+  <button class="tab" data-tab="test">🔎 Test osobowości</button>
+  <button class="tab" data-tab="support">🆘 Strefa wsparcia</button>
+  <button class="tab" data-tab="about">👤 O autorze</button>
+</nav>
+
+<main>
+  <!-- GRA -->
+  <section id="tab-game" class="panel">
+    <div class="dayhead">
+      <h2 id="rankTitle">Dzień 1 — Start</h2>
+      <span class="badge" id="rankBadge">Ranga: Nowy Odkrywca</span>
+    </div>
+    <p class="muted">Każdego dnia wybierz jedno działanie. Buduj motywację, wizerunek, relacje i kompetencje. Nie zapominaj o odpoczynku — wypalenie obniża motywację. Gra jest rozrywką edukacyjną i nie zastępuje pomocy psychologicznej.</p>
+    <div class="stats">
+      <div class="stat st-mot"><div class="lbl"><span>🔥 Motywacja</span><span id="vMot">50</span></div><div class="bar"><i id="bMot" style="width:50%"></i></div></div>
+      <div class="stat st-wiz"><div class="lbl"><span>✨ Wizerunek</span><span id="vWiz">50</span></div><div class="bar"><i id="bWiz" style="width:50%"></i></div></div>
+      <div class="stat st-rel"><div class="lbl"><span>🤝 Relacje</span><span id="vRel">50</span></div><div class="bar"><i id="bRel" style="width:50%"></i></div></div>
+      <div class="stat st-kom"><div class="lbl"><span>📚 Kompetencje</span><span id="vKom">50</span></div><div class="bar"><i id="bKom" style="width:50%"></i></div></div>
+      <div class="stat st-ene"><div class="lbl"><span>💚 Energia</span><span id="vEne">70</span></div><div class="bar"><i id="bEne" style="width:70%"></i></div></div>
+    </div>
+    <div class="actions" id="actions"></div>
+    <div class="log" id="log"></div>
+    <p class="muted" style="margin-top:14px">🏆 Osiągnięcia: <span id="achList">—</span></p>
+    <button class="ans" style="max-width:220px" id="btnReset">↺ Zacznij od nowa</button>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="tab-quiz" class="panel" hidden>
+    <h2>🧠 Quiz wiedzy</h2>
+    <p class="muted">Pytania o wizerunek, motywację, komunikację i rozwój. Za każdą poprawną odpowiedź: +2 Kompetencje w grze.</p>
+    <div id="quizBox"></div>
+    <p class="muted" id="quizScore"></p>
+  </section>
+
+  <!-- TEST OSOBOWOŚCI -->
+  <section id="tab-test" class="panel" hidden>
+    <h2>🔎 Mini-test osobowości</h2>
+    <p class="muted">Krótka, rozrywkowa wersja oparta na modelu Wielkiej Piątki. Dla rzetelnej, naukowej diagnozy skorzystaj z oficjalnego kwestionariusza <a href="https://www.ipip.uksw.edu.pl/test.php?id=32" target="_blank" rel="noopener">IPIP-BFM-50 (Uniwersytet Kardynała Wyszyńskiego)</a>.</p>
+    <div id="testBox"></div>
+  </section>
+
+  <!-- WSPARCIE -->
+  <section id="tab-support" class="panel" hidden>
+    <h2>🆘 Strefa wsparcia</h2>
+    <p class="muted">Poniższe łącza prowadzą do oficjalnych, sprawdzonych źródeł (portale gov.pl, uczelnie, renomowane fundacje). Stan weryfikacji: 10.12.2026 — strony mogą się zmieniać, więc zawsze sprawdź szczegóły u źródła.</p>
+    <div class="alert">⚠️ Jeśli jesteś w kryzysie psychicznym — nie czekaj. Zadzwoń: <span class="tel">800 70 2222</span> (całodobowo, bezpłatnie) lub <span class="tel">116 123</span>. W zagrożeniu życia dzwoń na <span class="tel">112</span>.</div>
+
+    <h3>Pomoc psychologiczna i kryzysowa</h3>
+    <div class="linkgrid" id="linksHelp"></div>
+
+    <h3>Praca, bezrobocie, dofinansowania</h3>
+    <div class="linkgrid" id="linksWork"></div>
+
+    <h3>Darmowa nauka i kompetencje</h3>
+    <div class="linkgrid" id="linksLearn"></div>
+
+    <h3>Testy osobowości (naukowe, polskie adaptacje)</h3>
+    <div class="linkgrid" id="linksTests"></div>
+
+    <h3>Wsparcie online i grupy</h3>
+    <div class="linkgrid" id="linksGroups"></div>
+
+    <p class="muted" style="margin-top:14px">ℹ️ W sprawie grup wsparcia na miejscu i dofinansowań lokalnych kontaktuj się z powiatowym urzędem pracy lub centrum pomocy rodzinie w Twoim powiecie — gra nie może zweryfikować ofert lokalnych, dlatego nie podaje tu przypadkowych adresów.</p>
+  </section>
+
+  <!-- O AUTORZE -->
+  <section id="tab-about" class="panel" hidden>
+    <h2>👤 O autorze</h2>
+    <p><b>Autor gry:</b> Damian Kita</p>
+    <p>Wszystkie linki do profili i projektów autora znajdziesz tutaj:</p>
+    <p><a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener" style="display:inline-block; background:var(--accent); color:#fff; padding:10px 20px; border-radius:10px; text-decoration:none; font-weight:600;">🔗 linktr.ee/kitadamian</a></p>
+    <h3>Idea gry</h3>
+    <p class="muted">„Projekt Ty" łączy rozrywkę z informacją i edukacją: motywuje do codziennych małych kroków, uczy nawiązywania relacji i budowania wizerunku oraz kieruje do oficjalnych, darmowych źródeł wsparcia — dla osób zmęczonych, bezrobotnych, szukających pomocy lub rozwoju.</p>
+    <h3>Technika</h3>
+    <p class="muted">Działa w przeglądarce na komputerze i telefonie (Android, iOS). Muzyka i efekty generowane są w locie przez Web Audio API (bez plików dźwiękowych). Postęp gry zapisuje się lokalnie w Twojej przeglądarce. Tryb ciemny można przełączyć przyciskiem w nagłówku.</p>
+    <h3>Zastrzeżenie</h3>
+    <p class="muted">Gra nie jest narzędziem diagnostycznym ani terapią i nie zastępuje specjalisty. Test osobowości w grze jest rozrywkowy — do badań naukowych służą oficjalne kwestionariusze (zakładka „Strefa wsparcia”).</p>
+  </section>
+</main>
+
+<footer>
+  🌱 <b>PROJEKT TY</b> — gra edukacyjno-rozrywkowa · Autor: <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">Damian Kita</a>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- modale -->
+<div class="overlay" id="ovlEvent">
+  <div class="modal">
+    <h3 id="evTitle">Zdarzenie</h3>
+    <p id="evText"></p>
+    <div id="evChoices"></div>
+  </div>
+</div>
+<div class="overlay" id="ovlAch">
+  <div class="modal" style="text-align:center">
+    <h3>🏆 Osiągnięcie!</h3>
+    <p id="achText" style="font-size:1.1rem"></p>
+    <button class="ans" style="text-align:center" onclick="document.getElementById('ovlAch').classList.remove('show')">Świetnie!</button>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ============ DANE: AKCJE ============ */
+const ACTIONS = [
+  {id:'motiv', ico:'🔥', name:'Poranna rutyna', desc:'+Motywacja, -Energia lekko', s:{mot:+7, ene:-3}, msg:'Zaplanowałeś/-aś dzień i zrobiłeś/-aś najtrudniejszą rzecz rano. Małe zwycięstwo napędza kolejne!'},
+  {id:'image', ico:'✨', name:'Dbałość o wizerunek', desc:'+Wizerunek', s:{wiz:+6}, msg:'Zadbałeś/-aś o ekspresję, strój i spójny profil zawodowy. Ludzie oceniają w kilka sekund — zrobiłeś/-aś z nich atut.'},
+  {id:'network', ico:'🤝', name:'Kontakt networkingowy', desc:'+Relacje, +Wizerunek', s:{rel:+6, wiz:+2}, msg:'Nawiązałeś/-aś nowy kontakt: przedstawił się najpierw człowiek, potem cel. Pamiętaj o follow-upie w 24 h!'},
+  {id:'family', ico:'🏡', name:'Czas z rodziną', desc:'+Relacje, +Energia', s:{rel:+5, ene:+4}, msg:'Rodzina to pierwsza sieć wsparcia. Rozmowa bez telefonu w ręku — bezcenna.'},
+  {id:'learn', ico:'📚', name:'Nauka / darmowy kurs', desc:'+Kompetencje, -Energia', s:{kom:+7, ene:-4}, msg:'Kolejny moduł za Tobą. Sprawdź zakładkę „Strefa wsparcia”: ZPE i Akademia PARP mają darmowe kursy.'},
+  {id:'rest', ico:'🛌', name:'Odpoczynek i regeneracja', desc:'+Energia, +Motywacja', s:{ene:+10, mot:+3}, msg:'Odpoczynek to nie nagroda za pracę, tylko warunek jej kontynuowania. Świetny wybór.'},
+  {id:'help', ico:'🧑‍⚕️', name:'Wsparcie psychologiczne', desc:'+Energia, +Motywacja, +Relacje', s:{ene:+6, mot:+5, rel:+3}, msg:'Prosić o pomoc to siła, nie słabość. W „Strefie wsparcia” znajdziesz bezpłatne linie: 800 70 2222 i 116 123.'},
+  {id:'mentoring', ico:'🎓', name:'Mentoring / coaching', desc:'+Kompetencje, +Wizerunek, -Energia', s:{kom:+5, wiz:+4, ene:-3}, msg:'Feedback od mentora to skrót w rozwoju. A gdy sam już wiesz dużo — mentorem zostań Ty.'}
+];
+
+/* ============ DANE: ZDARZENIA LOSOWE ============ */
+const EVENTS = [
+  {t:'Zaproszenie na rozmowę rekrutacyjną!', x:'Znalazłeś/-aś ofertę na portalu ePraca (oferty.praca.gov.pl) i dziś zaproszono Cię na rozmowę.', c:[
+    {x:'Przygotuję się porządnie (research o firmie)', s:{wiz:+6, ene:-4}, m:'Przygotowanie zrobiło wrażenie. Wizerunek solidnego kandydata — zbudowany.'},
+    {x:'Zagram na wyczucie', s:{wiz:+1, mot:-2}, m:'Poszło różnie. Na rozmowach przygotowanie zwykle wygrywa z improwizacją.'}]},
+  {t:'Kolega się wycofał', x:'Osoba, z którą planowałeś/-aś projekt zawodowy, nagle wycofała się ze współpracy.', c:[
+    {x:'Porozmawiam szczerze i wyciągnę wnioski', s:{rel:+3, mot:+2}, m:'Dojrzała rozmowa zamiast pretensji — relacje i motywacja rosną.'},
+    {x:'Zamknę się w sobie', s:{mot:-4, ene:-2}, m:'Izolacja kosztuje. Jeśli ciężko Ci nosić takie rzeczy, linia 116 123 działa całodobowo.'}]},
+  {t:'Znaleziono darmowe szkolenie', x:'W Akademii PARP wypatrzono kurs idealny pod Twoje cele — zostało jedno miejsce.', c:[
+    {x:'Zapisuję się i kończę do końca', s:{kom:+8, ene:-5}, m:'Ukończony darmowy kurs to konkret w CV i +do kompetencji.'},
+    {x:'Odłożę na później', s:{mot:-2}, m:'„Kiedyś” to najzajętszy dzień tygodnia. Następny termin — spróbuj od razu.'}]},
+  {t:'Dzień kryzysu', x:'Czujesz, że wszystko przytłacza. Zmęczenie, tło się wali, nic nie wychodzi.', c:[
+    {x:'Zadzwonię po wsparcie (800 70 2222)', s:{ene:+8, mot:+5}, m:'Zrobiłeś/-aś najodważniejszą rzecz tego dnia: poprosiłeś/-aś o pomoc. To zawsze zwycięstwo.'},
+    {x:'Pójdę spacerem i wcześnie spać', s:{ene:+6}, m:'Ciało czasem musi pierw. Regeneracja naprawia więcej, niż myślisz.'},
+    {x:'Muszę dalej pracować', s:{ene:-6, mot:-4}, m:'Przepracowanie kradnie efektywność. Pamiętaj o odpoczynku — jutro też istnieje.'}]},
+  {t:'Prośba o pomoc', x:'Sąsiad w trudnej sytuacji prosi Cię o drobną przysługę i wsparcie.', c:[
+    {x:'Pomogę — mogę dziś', s:{rel:+6, mot:+2}, m:'Pomaganie zwiększa poczucie sprawczości. (Ale pamiętaj: swoje koło też trzeba zatankować.)'},
+    {x:'Szczerze odmówię i wskażę, gdzie szukać pomocy', s:{wiz:+3, rel:-1}, m:'Zdrowe granice to podstawa relacji. Dobrze wiesz, gdzie kierować: urząd pracy, MOPS, linie wsparcia.'}]},
+  {t:'Lokalny targ pracy', x:'W Twoim mieście odbywa się targ pracy i networking — dużo ludzi, dużo możliwości.', c:[
+    {x:'Idę i rozmawiam z 3 osobami', s:{rel:+7, wiz:+3, ene:-4}, m:'Trzy konkretne rozmowy > stu wizytówek w kieszeni. Follow-up jutro!'},
+    {x:'Wolę zostać w domu', s:{}, m:'Spokojnie — sieci buduje się też online. Ale następnym razem spróbuj: najtrudniejsze są pierwsze 3 minuty.'}]}
+];
+
+/* ============ DANE: QUIZ ============ */
+const QUIZ = [
+  {q:'Ile trwa „pierwsze wrażenie”, według najczęściej cytowanych badań nad oceną społeczną?', a:['kilka sekund','kilkanaście minut','całą pierwszą rozmowę','ok. godziny'], c:0, why:'Badania (m.in. Willis i Todorov, 2006) pokazują, że ocena formuje się już w ułamku sekundy — dlatego warto zadbać o ekspresję, strój i spójność komunikatów.'},
+  {q:'Co jest najważniejszą zasadą skutecznego networkingu?', a:['Zebrać jak najwięcej wizytówek','Najpierw dawać wartość, potem prosić','Rozmawiać tylko z ważnymi osobami','Wysyłać masowe wiadomości'], c:1, why:'Najtrwalsze relacje buduje zasada wzajemności: najpierw pomagasz, doradzasz, dzielisz się wiedzą — prośby przychodzą później.'},
+  {q:'Czym jest „metoda małych kroków” w motywacji?', a:['Narzucaniem sobie ogromnych celów','Dzieleniem celu na drobne, osiągalne zadania','Czekaniem na motywację','Zmienianiem celów co tydzień'], c:1, why:'Drobne, mierzalne kroki dają szybkie poczucie sprawczości („small wins” wg K. Weicka), które napędza dalsze działanie.'},
+  {q:'Jak najlepiej odpowiadać na krytykę w pracy?', a:['Kontratakować','Zignorować całkowicie','Wysłuchać, dopytać o konkret i oddzielić fakty od emocji','Przepraszać za wszystko'], c:2, why:'Asertywna reakcja: wysłuchaj, dopytaj o konkret („co dokładnie mogę poprawić?”), oddziel wartość pracy od wartości siebie.'},
+  {q:'Co robić po nawiązaniu nowego kontaktu zawodowego?', a:['Nic — sam się odezwie','Odesłać wiadomość z podziękowaniem w ciągu ok. 24 godzin','Od razu prosić o pracę','Dodać do znajomych i zapomnieć'], c:1, why:'Follow-up w ciągu 24–48 h utrwala kontakt i odróżnia Cię od większości ludzi, którzy „zapominają”.'},
+  {q:'Czym jest wypalenie zawodowe (burnout) według WHO?', a:['Zwykłe zmęczenie po pracy','Zespół wynikający z przewlekłego, nieprzepracowanego stresu w pracy','Choroba genetyczna','Brak ambicji'], c:1, why:'WHO klasyfikuje burnout jako zjawisko zawodowe: wyczerpanie emocjonalne, cynizm/dystans i obniżona skuteczność. Wymaga regeneracji i często wsparcia specjalisty.'},
+  {q:'Które zdanie to zdrowy, asertywny komunikat?', a:['„Nigdy nic nie wychodzi”','„Zawsze musisz wszystko psuć”','„Czuję, gdy… bo…, więc proszę…”','„Nie umiem nic”'], c:2, why:'Komunikat „JA” (fakt + emocja + prośba) nie atakuje rozmówcy i jasno mówi o potrzebach.'},
+  {q:'Co to jest Krajowy Fundusz Szkoleniowy (KFS)?', a:['Program stypendialny dla studentów','Dofinansowanie kształcenia pracowników i pracodawców z urzędu pracy','Pożyczka na firmę','Ubezpieczenie zdrowotne'], c:1, why:'KFS finansuje kursy i studia podyplomowe pracowników i pracodawców — wniosek składa się w powiatowym urzędzie pracy (szczegóły: gov.pl/web/rodzina/krajowy-fundusz-szkoleniowy).'},
+  {q:'Co jest kluczowe w budowaniu osobistej marki (personal branding)?', a:['Udawać kogoś innego','Spójność tego, co mówisz, pokazujesz i robisz','Kupić dużo followerów','Nigdy nie publikować'], c:1, why:'Wizerunek to spójność: kompetencje + komunikacja + konsekwencja w czasie. Rozjazd między słowami a czynami najszybciej go niszczy.'},
+  {q:'Jak wspierać osobę w kryzysie psychicznym?', a:['Mówić „weź się w garść”','Słuchać bez oceniania, być obok i wskazać pomoc (np. 800 70 2222)','Zmieniać temat','Bagatelizować problem'], c:1, why:'Obecność bez oceniania + konkretne wskazanie pomocy. Bezpłatny, całodobowy telefon: 800 70 2222; dla dorosłych także 116 123.'},
+  {q:'Jaki jest dobry sposób na wytrwanie w nauce nowej umiejętności?', a:['Uczyć się 10 godzin raz w miesiącu','Krótkie, regularne sesje i mierzenie postępu','Uczyć się tylko wtedy, gdy jest humor','Oczekiwać szybkich efektów'], c:1, why:'Regularność bije intensywność. Krótkie sesje (15–30 min) codziennie budują nawyk i realny postęp.'},
+  {q:'Czym różni się mentoring od coachingu?', a:['Niczym — to synonimy','Mentor dzieli się doświadczeniem z własnej ścieżki, coach pobudza do szukania własnych odpowiedzi','Coaching jest tylko dla sportowców','Mentor wydaje polecenia służbowe'], c:1, why:'Mentoring: przekaz doświadczenia z konkretnej dziedziny. Coaching: pytania i przestrzeń na Twoje własne rozwiązania.'},
+  {q:'Kto może skorzystać z pomocy powiatowego urzędu pracy?', a:['Tylko przedsiębiorcy','Osoby bezrobotne i poszukujące pracy (także oferty, staże, bony szkoleniowe)','Tylko studenci','Nikt — urzędy nie pomagają'], c:1, why:'PUP oferuje m.in. oferty pracy, staże, przygotowanie zawodowe dorosłych, bony szkoleniowe i środki na podjęcie działalności. Oferty: oferty.praca.gov.pl.'},
+  {q:'Które zachowanie najlepiej buduje zaufanie w zespole?', a:['Obwinianie innych','Dotrzymywanie drobnych obietnic i mówienie prawdy','Ukrywanie informacji','Robienie się ważnym'], c:1, why:'Zaufanie = wiarygodność + bliskość + orientacja na drugą stronę (model Trust Equation). Zaczyna się od drobnych obietnic dotrzymanych w 100%.'},
+  {q:'Co powinno znaleźć się w krótkiej autoprezentacji (tzw. elevator pitch)?', a:['Całe CV','Kim jesteś, co robisz najlepiej i jakie rozwiązanie proponujesz','Lista wad konkurencji','Swoje wymagania finansowe'], c:1, why:'30–60 sekund: kim jesteś, jaka masz specjalizacja i jaką wartość wnosisz — plus pytanie otwierające rozmowę.'},
+  {q:'Jak zareagować, gdy rozmówca w networking przechodzi na prywatne tematy, których nie chcesz poruszać?', a:['Zbesztać go','Łagodnie przekierować rozmowę na temat zawodowy lub wspólny punkt zainteresowań','Udawać, że nie słyszysz','Od razu się pożegnać'], c:1, why:'Asertywne przekierowanie: „Wolę skupić się na…” — chroni granice i nie pali relacji.'}
+];
+
+/* ============ DANE: MINI-TEST OSOBOWOŚCI ============ */
+const PTEST = [
+  {t:'Jestem osobą, która łatwo nawiązuje rozmowy z obcymi ludźmi.', tr:'E', r:true},
+  {t:'Wolę zostać w tle na spotkaniach i imprezach.', tr:'E', r:false},
+  {t:'Zwykle przygotowuję plan i trzymam się go.', tr:'S', r:true},
+  {t:'Często zostawiam zadania na ostatnią chwilę.', tr:'S', r:false},
+  {t:'Łatwo daję się wciągnąć w spory.', tr:'N', r:false},
+  {t:'Zachowuję spokój nawet pod presją.', tr:'N', r:true},
+  {t:'Lubię pomagać ludziom, nawet obcym.', tr:'A', r:true},
+  {t:'Wolę rywalizować niż współpracować.', tr:'A', r:false},
+  {t:'Lubię pomysły, które trzeba jeszcze obmyślić i sprawdzić.', tr:'I', r:true},
+  {t:'Wolę zajmować się konkretami niż abstrakcyjnymi koncepcjami.', tr:'I', r:false}
+];
+const TRAITS = {
+  E:{name:'Ekstrawersja', d:'Łatwo czerpiesz energię z kontaktów — networking przyjdzie Ci naturalnie. Pamiętaj tylko o słuchaniu, nie tylko o mówieniu.'},
+  S:{name:'Sumienność', d:'Planowanie i wytrwałość to Twoja supermoc. Tylko uważaj, by perfekcjonizm nie zamienił „dobrze” w „nigdy”.'},
+  N:{name:'Stabilność emocjonalna', d:'Spokój pod presją pomaga w negocjacjach i kryzysach. Dbaj o regenerację, by nie gromadzić napięcia.'},
+  A:{name:'Ugodowość', d:'Ciepło i chęć pomocy budują silne relacje. Pilnuj też własnych granic — asertywność to część zdrowej ugodowości.'},
+  I:{name:'Otwartość na doświadczenie', d:'Ciekawość i abstrakcyjne myślenie sprzyjają nauce i pomysłowości. Daj im ujście w projektach i kursach.'}
+};
+
+/* ============ DANE: LINKI (zweryfikowane 10.12.2026) ============ */
+const LINKS = {
+  help:[
+    {n:'☎️ 800 70 2222 — Kryzysowy Telefon Zaufania', d:'CAŁODOBOWA, bezpłatna linia wsparcia dla osób dorosłych w kryzysie psychicznym. Prowadzi Fundacja ITAKA. Wszystkie telefony zaufania: portal gov.pl.', u:'https://www.gov.pl/web/kppsp-limanowa/linia-bezposredniego-wsparcia-dla-osob-w-stanie-kryzysu-psychicznego', b:'Sprawdź na gov.pl'},
+    {n:'💬 116 123 + platforma 116sos.pl', d:'Bezpłatny telefon zaufania dla dorosłych w kryzysie emocjonalnym oraz wsparcie online (czat, e-mail). Rozwija NASK i Instytut Psychologii Zdrowia PTP.', u:'https://116sos.pl/', b:'Wejdź na 116sos.pl'},
+    {n:'🧒 116 111 — telefon zaufania dla dzieci i młodzieży', d:'Anonimowe, bezpłatne, całodobowe wsparcie. Prowadzi Fundacja Dajemy Dzieciom Siłę.', u:'https://116111.pl/', b:'Wejdź na 116111.pl'},
+    {n:'👨‍👩‍👧 800 100 100 — telefon dla rodziców i opiekunów', d:'Dla dorosłych w sprawie bezpieczeństwa dzieci. Fundacja Dajemy Dzieciom Siłę.', u:'https://800100100.pl/', b:'Wejdź na 800100100.pl'},
+    {n:'🏫 Centrum Wsparcia dla Dzieci i Młodzieży', d:'Pomoc psychologiczna online i telefoniczna dla młodych ludzi.', u:'https://centrumwsparciadladzieci.pl/', b:'Zobacz ofertę'}
+  ],
+  work:[
+    {n:'💼 ePraca — portal ofert MRiPS', d:'Oficjalny portal Ministerstwa Rodziny, Pracy i Polityki Społecznej: oferty pracy, staże i przygotowanie zawodowe dorosłych.', u:'https://oferty.praca.gov.pl/portal/index.html', b:'Szukaj ofert'},
+    {n:'💰 Krajowy Fundusz Szkoleniowy (KFS)', d:'Dofinansowanie kursów, studiów podyplomowych i egzaminów dla pracowników i pracodawców — wniosek w powiatowym urzędzie pracy.', u:'https://www.gov.pl/web/rodzina/krajowy-fundusz-szkoleniowy', b:'Warunki na gov.pl'},
+    {n:'🏛️ Ministerstwo Rodziny, Pracy i Polityki Społecznej', d:'Oficjalne informacje o rynku pracy, świadczeniach i aktywnych formach przeciwdziałania bezrobociu.', u:'https://www.gov.pl/web/rodzina', b:'Portal gov.pl'}
+  ],
+  learn:[
+    {n:'🎓 Akademia PARP — bezpłatne kursy online', d:'Darmowe e-kursy: zarządzanie, marketing, finanse, kompetencje — z certyfikatami. Instytucja rządowa ds. przedsiębiorczości.', u:'https://akademia.parp.gov.pl/', b:'Zobacz kursy'},
+    {n:'📖 Zintegrowana Platforma Edukacyjna (ZPE)', d:'Oficjalna platforma Ministerstwa Edukacji: darmowe materiały dydaktyczne zgodne z podstawą programową.', u:'https://zpe.gov.pl/', b:'Ucz się na ZPE'}
+  ],
+  tests:[
+    {n:'🧪 IPIP-BFM-50 — polska adaptacja Big Five', d:'Rzetelny, naukowy kwestionariusz Wielkiej Piątki (adaptacja: Strus, Cieciuch, Rowiński). Uniwersytet Kardynała Stefana Wyszyńskiego w Warszawie.', u:'https://www.ipip.uksw.edu.pl/test.php?id=32', b:'Rozwiąż test na UKSW'},
+    {n:'🧪 IPIP-BFM-100 — wersja rozszerzona', d:'Pełniejsza, 100-pytaniowa wersja tego samego kwestionariusza.', u:'https://www.ipip.uksw.edu.pl/test.php?id=33', b:'Wersja 100-pytaniowa'}
+  ],
+  groups:[
+    {n:'💻 116sos.pl — wsparcie online dla dorosłych', d:'Czat i e-mail z psychologami — gdy trudno zadzwonić. Bezpłatnie i anonimowo.', u:'https://116sos.pl/', b:'Napisz na czacie'},
+    {n:'📍 Wsparcie w Twojej okolicy', d:'Grupy wsparcia i bezpłatne porady: powiatowe centra pomocy rodzinie, miejskie ośrodki pomocy społeczności (MOPS/OPS) oraz powiatowe urzędy pracy. Szukaj frazy: „[Twoje miasto] MOPS poradnia psychologiczna” — gra nie weryfikuje lokalnych ofert, dlatego kieruje do właściwych instytucji.', u:'https://www.gov.pl/web/rodzina', b:'Instytucje na gov.pl'}
+  ]
+};
+
+/* ============ RANGI ============ */
+const RANKS = [
+  {p:0, n:'Nowy Odkrywca', ico:'🌱'},
+  {p:60, n:'Ciekawy Świata', ico:'🧭'},
+  {p:140, n:'Świadomy Twórca', ico:'🛠️'},
+  {p:240, n:'Łączyciel Ludzi', ico:'🕸️'},
+  {p:360, n:'Inspirator', ico:'🌟'},
+  {p:500, n:'Mistrz Projektu Ty', ico:'🏆'}
+];
+
+/* ============ ACHIEVEMENTS ============ */
+const ACHS = [
+  {id:'first', n:'Pierwszy krok', c:'Wykonaj pierwszą akcję', f:s=>s.day>=2},
+  {id:'week', n:'Tydzień sukcesów', c:'Przetrwaj 7 dni gry', f:s=>s.day>=8},
+  {id:'rest', n:'Śpiący wojownik', c:'5 razy wybierz odpoczynek', f:s=>s.restCount>=5},
+  {id:'net', n:'Mistrz kontaktu', c:'5 razy nawiąż kontakt', f:s=>s.netCount>=5},
+  {id:'help', n:'Odważny', c:'Poproś o wsparcie w grze', f:s=>s.helpCount>=1},
+  {id:'quiz', n:'Zakuty w laur', c:'Zdobądź 10 pkt w quizie', f:s=>s.quizPts>=10},
+  {id:'bal', n:'Równowaga', c:'Wszystkie statystyki powyżej 70', f:s=>['mot','wiz','rel','kom','ene'].every(k=>s.stats[k]>=70)}
+];
+
+/* ============ STAN ============ */
+const DEF = () => ({
+  day:1, stats:{mot:50, wiz:50, rel:50, kom:50, ene:70},
+  ach:[], log:[], restCount:0, netCount:0, helpCount:0, quizPts:0, quizDone:[]
+});
+let S;
+try { S = JSON.parse(localStorage.getItem('projektTy')) || DEF(); } catch(e){ S = DEF(); }
+const save = () => { try{ localStorage.setItem('projektTy', JSON.stringify(S)); }catch(e){} };
+
+/* ============ AUDIO (Web Audio API, generatywnie) ============ */
+const AE = {
+  ctx:null, master:null, mgain:null, sgain:null, musicOn:true, sfxOn:true,
+  timer:null, step:0,
+  ensure(){
+    if(this.ctx) return;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return;
+    this.ctx = new C();
+    this.master = this.ctx.createGain(); this.master.gain.value = .9; this.master.connect(this.ctx.destination);
+    this.mgain = this.ctx.createGain(); this.mgain.gain.value = .16; this.mgain.connect(this.master);
+    this.sgain = this.ctx.createGain(); this.sgain.gain.value = .25; this.sgain.connect(this.master);
+  },
+  note(f, t, d, type, g, dest){
+    if(!this.ctx) return;
+    const o = this.ctx.createOscillator(), gn = this.ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    gn.gain.setValueAtTime(0, t);
+    gn.gain.linearRampToValueAtTime(g, t + .02);
+    gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(gn); gn.connect(dest || this.sgain);
+    o.start(t); o.stop(t + d + .05);
+  },
+  chord(fs, t, d, g){
+    fs.forEach(f => this.note(f, t, d, 'sine', g, this.mgain));
+  },
+  startMusic(){
+    this.ensure(); if(!this.ctx) return;
+    if(this.ctx.state === 'suspended') this.ctx.resume();
+    if(this.timer) return;
+    const prog = [[220,277.2,329.6],[196,246.9,293.7],[174.6,220,261.6],[196,246.9,311.1]];
+    const pent = [440,493.9,587.3,659.3,739.9,880];
+    const beat = .42;
+    this.timer = setInterval(() => {
+      if(!this.musicOn) return;
+      const t = this.ctx.currentTime + .05;
+      const bar = Math.floor(this.step/8) % prog.length;
+      if(this.step % 8 === 0) this.chord(prog[bar], t, beat*8, .05);
+      if(this.step % 2 === 0 && Math.random() < .55){
+        const f = pent[Math.floor(Math.random()*pent.length)];
+        this.note(f, t, 1.2, 'triangle', .035, this.mgain);
+      }
+      this.step++;
+    }, beat*1000);
+  },
+  stopMusic(){ if(this.timer){ clearInterval(this.timer); this.timer = null; } },
+  sfx(kind){
+    if(!this.sfxOn || !this.ctx) return;
+    if(this.ctx.state === 'suspended') this.ctx.resume();
+    const t = this.ctx.currentTime;
+    if(kind === 'click') this.note(520, t, .08, 'square', .12);
+    if(kind === 'good'){ this.note(523.3, t, .12, 'sine', .2); this.note(659.3, t+.1, .12, 'sine', .2); this.note(784, t+.2, .2, 'sine', .2); }
+    if(kind === 'bad'){ this.note(220, t, .18, 'sawtooth', .12); this.note(185, t+.12, .25, 'sawtooth', .12); }
+    if(kind === 'level'){ [523,659,784,1046.5].forEach((f,i)=>this.note(f, t+i*.09, .3, 'triangle', .18)); }
+  }
+};
+
+/* ============ UI POMOCNICZE ============ */
+const $ = id => document.getElementById(id);
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 2600);
+}
+function clamp(v){ return Math.max(0, Math.min(100, v)); }
+function totalPts(){ return Math.round(S.stats.mot + S.stats.wiz + S.stats.rel + S.stats.kom); }
+
+/* ============ GR ============ */
+function addLog(html, cls){
+  S.log.unshift({h:html, c:cls||''});
+  if(S.log.length > 30) S.log.pop();
+}
+function checkAch(){
+  ACHS.forEach(a=>{
+    if(!S.ach.includes(a.id) && a.f(S)){
+      S.ach.push(a.id);
+      $('achText').innerHTML = '<b>' + a.ico + ' ' + a.n + '</b><br>' + a.c;
+      $('ovlAch').classList.add('show');
+      AE.sfx('level');
+    }
+  });
+}
+function rank(){
+  const p = totalPts();
+  let r = RANKS[0];
+  RANKS.forEach(x=>{ if(p >= x.p) r = x; });
+  return r;
+}
+function applyStats(delta){
+  const before = rank();
+  Object.keys(delta).forEach(k=>{ S.stats[k] = clamp(S.stats[k] + delta[k]); });
+  const after = rank();
+  renderStats();
+  if(after.n !== before.n){
+    AE.sfx('level');
+    toast(after.ico + ' Nowa ranga: ' + after.n + '!');
+  }
+}
+function renderStats(){
+  $('vMot').textContent = Math.round(S.stats.mot); $('bMot').style.width = S.stats.mot + '%';
+  $('vWiz').textContent = Math.round(S.stats.wiz); $('bWiz').style.width = S.stats.wiz + '%';
+  $('vRel').textContent = Math.round(S.stats.rel); $('bRel').style.width = S.stats.rel + '%';
+  $('vKom').textContent = Math.round(S.stats.kom); $('bKom').style.width = S.stats.kom + '%';
+  $('vEne').textContent = Math.round(S.stats.ene); $('bEne').style.width = S.stats.ene + '%';
+  const r = rank();
+  $('rankBadge').textContent = 'Ranga: ' + r.n;
+  $('rankTitle').textContent = 'Dzień ' + S.day + ' — ' + (S.stats.ene < 25 ? 'Wypalenie 😵' : (S.stats.mot >= 80 ? 'Pełen ogień! 🔥' : 'Twoje projekty'));
+  $('achList').textContent = S.ach.length ? ACHS.filter(a=>S.ach.includes(a.id)).map(a=>a.ico+' '+a.n).join(' · ') : '—';
+}
+function renderLog(){
+  $('log').innerHTML = S.log.map(l=>'<p class="'+l.c+'">'+l.h+'</p>').join('');
+}
+function renderActions(){
+  const box = $('actions'); box.innerHTML = '';
+  ACTIONS.forEach(a=>{
+    const b = document.createElement('button');
+    b.className = 'action';
+    b.innerHTML = '<span class="ico">'+a.ico+'</span><b>'+a.name+'</b><small>'+a.desc+'</small>';
+    b.onclick = ()=>doAction(a);
+    box.appendChild(b);
+  });
+}
+function endDay(){
+  // noc: regeneracja + konsekwencje
+  S.day++;
+  S.stats.ene = clamp(S.stats.ene + 8);
+  if(S.stats.ene < 20){
+    S.stats.mot = clamp(S.stats.mot - 5);
+    addLog('😵 Przepracowanie boli. Gdy to nie tylko w grze — dzwoń: 800 70 2222 (całodobowo, bezpłatnie).', 'bad');
+  }
+  if(S.stats.mot > 75 && S.stats.kom > 70){
+    S.stats.wiz = clamp(S.stats.wiz + 2);
+    addLog('✨ Twoja energia i kompetencje pracują na wizerunek — ludzie zaczynają Cię polecać.', 'good');
+  }
+  save(); renderStats(); renderLog(); checkAch();
+}
+function doAction(a){
+  AE.sfx('click');
+  if(a.id === 'rest') S.restCount++;
+  if(a.id === 'network') S.netCount++;
+  if(a.id === 'help') S.helpCount++;
+  applyStats(a.s);
+  addLog(a.ico + ' <b>' + a.name + ':</b> ' + a.msg, 'good');
+  toast(a.ico + ' ' + a.name);
+  // 35% szans na zdarzenie losowe
+  if(Math.random() < .35){
+    setTimeout(()=>showEvent(), 400);
+  } else {
+    endDay();
+  }
+}
+function showEvent(){
+  const ev = EVENTS[Math.floor(Math.random()*EVENTS.length)];
+  $('evTitle').textContent = ev.t;
+  $('evText').textContent = ev.x;
+  const box = $('evChoices'); box.innerHTML = '';
+  ev.c.forEach(ch=>{
+    const b = document.createElement('button');
+    b.className = 'ans';
+    b.textContent = ch.x;
+    b.onclick = ()=>{
+      AE.sfx('click');
+      applyStats(ch.s);
+      addLog('⚡ <b>' + ev.t + '</b> — ' + ch.m, 'info');
+      $('ovlEvent').classList.remove('show');
+      endDay();
+    };
+    box.appendChild(b);
+  });
+  $('ovlEvent').classList.add('show');
+}
+
+/* ============ QUIZ ============ */
+let quizIdx = null;
+function renderQuiz(){
+  const box = $('quizBox');
+  const remaining = QUIZ.map((q,i)=>i).filter(i=>!S.quizDone.includes(i));
+  $('quizScore').textContent = 'Zdobyte punkty wiedzy: ' + S.quizPts + ' (na maks. ' + (QUIZ.length*2) + ')';
+  if(!remaining.length){
+    box.innerHTML = '<p>🎉 Odpowiedziałeś/-aś na wszystkie pytania! Wróć tutaj po reset postępu, żeby zagrać ponownie.</p>';
+    return;
+  }
+  if(quizIdx === null || S.quizDone.includes(quizIdx)) quizIdx = remaining[Math.floor(Math.random()*remaining.length)];
+  const q = QUIZ[quizIdx];
+  let html = '<div class="quizQ"><b>' + q.q + '</b><div id="ansBox">';
+  q.a.forEach((a,i)=>{ html += '<button class="ans" onclick="pickQuiz('+i+')">'+a+'</button>'; });
+  html += '</div><p class="muted" id="quizWhy" hidden></p></div>';
+  box.innerHTML = html;
+}
+function pickQuiz(i){
+  const q = QUIZ[quizIdx];
+  const btns = $('ansBox').querySelectorAll('button');
+  btns.forEach((b,bi)=>{ b.disabled = true; if(bi === q.c) b.classList.add('correct'); });
+  const why = $('quizWhy');
+  if(i === q.c){
+    S.quizPts += 2; applyStats({kom:+2}); AE.sfx('good');
+    why.innerHTML = '✅ Dobrze! ' + q.why;
+  } else {
+    btns[i].classList.add('wrong'); AE.sfx('bad');
+    why.innerHTML = '❌ Poprawna odpowiedź podświetlona. ' + q.why;
+  }
+  why.hidden = false;
+  S.quizDone.push(quizIdx); quizIdx = null;
+  save(); checkAch(); renderQuiz();
+}
+
+/* ============ TEST OSOBOWOŚCI ============ */
+let tStep = 0, tAns = {};
+function renderTest(){
+  const box = $('testBox');
+  if(tStep >= PTEST.length){
+    const sc = {E:0, S:0, N:0, A:0, I:0};
+    PTEST.forEach((it,i)=>{ if((tAns[i] === 'tak') === it.r) sc[it.tr]++; });
+    let top = 'E'; Object.keys(sc).forEach(k=>{ if(sc[k] > sc[top]) top = k; });
+    const t = TRAITS[top];
+    let rows = Object.keys(sc).map(k=>'<li><b>'+TRAITS[k].name+':</b> '+sc[k]+'/2 — '+(sc[k]>=2?'mocna strona':(sc[k]===1?'umiarkowana':'do rozwijania'))+'</li>').join('');
+    box.innerHTML =
+      '<div class="quizQ"><h3 style="margin-top:0">Twój profil (rozrywkowy): '+t.name+'</h3>' +
+      '<p>'+t.d+'</p><ul>'+rows+'</ul>' +
+      '<p class="muted">To tylko zabawa i zachęta do autorefleksji. Naukowo rzetelny pomiar znajdziesz w kwestionariuszu <a href="https://www.ipip.uksw.edu.pl/test.php?id=32" target="_blank" rel="noopener">IPIP-BFM-50 (UKSW)</a> — bezpłatnym, opracowanym przez polskich badaczy.</p>' +
+      '<button class="ans" style="text-align:center" onclick="tStep=0;tAns={};renderTest();AE.sfx(\'click\');">↺ Rozwiąż ponownie</button></div>';
+    applyStats({mot:+2}); AE.sfx('level');
+    return;
+  }
+  const it = PTEST[tStep];
+  box.innerHTML = '<div class="titem"><b>' + (tStep+1) + '/' + PTEST.length + '.</b> ' + it.t +
+    '<div class="likert">' +
+    '<button onclick="tPick(\'tak\')">Zgadzam się</button>' +
+    '<button onclick="tPick(\'raczej\')">Raczej tak</button>' +
+    '<button onclick="tPick(\'nie\')">Nie</button>' +
+    '</div></div><p class="muted">Odpowiadaj spontanicznie — nie ma odpowiedzi dobrych ani złych.</p>';
+}
+function tPick(v){
+  tAns[tStep] = v; tStep++;
+  AE.sfx('click'); renderTest();
+}
+
+/* ============ WSPARCIE: LINKI ============ */
+function linkCard(l){
+  return '<div class="linkcard"><b>'+l.n+'</b><p class="muted" style="margin:4px 0">'+l.d+'</p>' +
+    '<a href="'+l.u+'" target="_blank" rel="noopener">'+l.b+' ↗</a></div>';
+}
+function renderLinks(){
+  $('linksHelp').innerHTML = LINKS.help.map(linkCard).join('');
+  $('linksWork').innerHTML = LINKS.work.map(linkCard).join('');
+  $('linksLearn').innerHTML = LINKS.learn.map(linkCard).join('');
+  $('linksTests').innerHTML = LINKS.tests.map(linkCard).join('');
+  $('linksGroups').innerHTML = LINKS.groups.map(linkCard).join('');
+}
+
+/* ============ TRYB CIEMNY ============ */
+function safeGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function safeSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function applyTheme(){
+  const dark = safeGet('projektTyTheme') !== 'light';
+  document.body.classList.toggle('dark', dark);
+  $('btnTheme').textContent = dark ? '☀️ Tryb jasny' : '🌙 Tryb ciemny';
+}
+function toggleTheme(){
+  const dark = !document.body.classList.contains('dark');
+  safeSet('projektTyTheme', dark ? 'dark' : 'light');
+  applyTheme(); AE.sfx('click');
+}
+
+/* ============ NAGŁÓWEK / ZAKŁADKI ============ */
+function toggleMusic(){
+  AE.musicOn = !AE.musicOn;
+  $('btnMusic').textContent = '🎵 Muzyka: ' + (AE.musicOn ? 'wł.' : 'wył.');
+  if(AE.musicOn) AE.startMusic(); else AE.stopMusic();
+}
+function toggleSfx(){
+  AE.sfxOn = !AE.sfxOn;
+  $('btnSfx').textContent = '🔊 Efekty: ' + (AE.sfxOn ? 'wł.' : 'wył.');
+  if(AE.sfxOn) AE.sfx('good');
+}
+document.querySelectorAll('.tab').forEach(t=>{
+  t.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    ['game','quiz','test','support','about'].forEach(id=>{
+      $('tab-'+id).hidden = (id !== t.dataset.tab);
+    });
+    AE.sfx('click');
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+$('btnMusic').onclick = toggleMusic;
+$('btnSfx').onclick = toggleSfx;
+$('btnTheme').onclick = toggleTheme;
+$('btnReset').onclick = ()=>{
+  if(confirm('Zacząć grę od nowa? Postęp zostanie usunięty.')){
+    S = DEF(); quizIdx = null; tStep = 0; tAns = {};
+    save(); renderStats(); renderLog(); renderQuiz(); renderTest();
+    toast('🌱 Nowy start! Powodzenia.');
+  }
+};
+
+/* ============ START ============ */
+applyTheme();
+renderActions();
+renderStats();
+renderLog();
+renderQuiz();
+renderTest();
+renderLinks();
+// muzyka startuje po pierwszej interakcji (wymóg przeglądarek)
+document.body.addEventListener('pointerdown', function once(){
+  if(AE.musicOn) AE.startMusic();
+  document.body.removeEventListener('pointerdown', once);
+}, {once:true});
+</script>
+</body>
+</html>
